@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<style>
+    /* ── Statistics Bar ── */
+    .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        background: linear-gradient(135deg, #F3E8FF 0%, #FFFFFF 100%);
+        border-top: 1px solid var(--border-light);
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        position: relative;
+    }
+
+    .stat-item:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 25%;
+        height: 50%;
+        width: 1px;
+        background: var(--border-light);
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: block;
+        line-height: 1;
+        margin-bottom: 0.6rem;
+        font-family: var(--font-sans);
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 500;
+    }
+
+    /* ── Portfolio Gallery ── */
+    .portfolio-section {
+        padding: 6rem 5% 5rem;
+    }
+
+    .portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: auto auto;
+        gap: 1.5rem;
+        margin-top: 3rem;
+    }
+
+    .portfolio-item {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        cursor: pointer;
+        aspect-ratio: 3/4;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .portfolio-item.wide {
+        grid-column: span 2;
+        aspect-ratio: 3/2;
+    }
+
+    .portfolio-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease, filter 0.4s ease;
+    }
+
+    .portfolio-item:hover img {
+        transform: scale(1.1);
+        filter: brightness(0.8);
+    }
+
+    .portfolio-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(147, 51, 234, 0.9) 0%, transparent 60%);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 2rem;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+
+    .portfolio-item:hover .portfolio-overlay {
+        opacity: 1;
+    }
+
+    .portfolio-overlay h3 {
+        color: #fff;
+        font-size: 1.25rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .portfolio-overlay span {
+        color: #fff;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        opacity: 0.9;
+    }
+
+    /* ── Process Section ── */
+    .process-section {
+        padding: 6rem 5%;
+        background: #F9FAFB;
+    }
+
+    .process-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2.5rem;
+        margin-top: 4rem;
+    }
+
+    .process-step {
+        text-align: center;
+        position: relative;
+        padding: 2rem 1rem;
+    }
+
+    .process-step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: -1.25rem;
+        top: 3.5rem;
+        width: 2.5rem;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary-color), transparent);
+    }
+
+    .process-number {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+        color: #fff;
+        font-size: 1.6rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 6px 24px rgba(147, 51, 234, 0.3);
+    }
+
+    .process-step h3 {
+        color: var(--text-main);
+        margin-bottom: 0.75rem;
+        font-size: 1.25rem;
+    }
+
+    .process-step p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    /* ── Testimonials ── */
+    .testimonials-section {
+        padding: 6rem 5% 5rem;
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .testimonial-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 2.5rem;
+        transition: all 0.4s ease;
+        position: relative;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .testimonial-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-md);
+        background: white;
+    }
+
+    .testimonial-card::before {
+        content: '"';
+        position: absolute;
+        top: 1.5rem;
+        right: 2rem;
+        font-size: 5rem;
+        color: rgba(147, 51, 234, 0.15);
+        font-family: Georgia, serif;
+        line-height: 1;
+    }
+
+    .testimonial-text {
+        color: var(--text-muted);
+        font-style: italic;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .testimonial-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .testimonial-name {
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .testimonial-role {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    .stars {
+        color: var(--primary-color);
+        margin-bottom: 1.2rem;
+        font-size: 1rem;
+        letter-spacing: 3px;
+    }
+
+    /* ── CTA Section ── */
+    .cta-section {
+        padding: 6rem 5%;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: #F8F7FF;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(147, 51, 234, 0.08), transparent 50%);
+        pointer-events: none;
+    }
+
+    .cta-section h2 {
+        font-size: 2.5rem;
+        color: var(--text-main);
+        margin-bottom: 1.2rem;
+    }
+
+    .cta-section p {
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+        .stats-bar {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .portfolio-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .portfolio-item.wide {
+            grid-column: span 1;
+            aspect-ratio: 3/4;
+        }
+
+        .process-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .process-step:not(:last-child)::after {
+            display: none;
+        }
+
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .stats-bar {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+
+        .portfolio-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .process-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-subtitle">Excellence in Every Stitch</span>
+        <h1 class="hero-title">Naveen Tailors<br>For Your Unique Style</h1>
+        <p class="hero-text">Discover the luxury of custom-fitted garments designed with meticulous attention to detail.
+            We blend traditional artistry with modern flair to redefine your wardrobe.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('book') }}" class="btn btn-primary btn-lg"
+                style="padding: 1.1rem 2.5rem; font-size: 1.15rem;">Book Appointment</a>
+            <a href="{{ url_for('services') }}" class="btn btn-outline btn-lg"
+                style="padding: 1.1rem 2.5rem; font-size: 1.15rem;">View Designs</a>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Bar -->
+<section class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-number">500+</span>
+        <span class="stat-label">Happy Clients</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-number">15+</span>
+        <span class="stat-label">Years of Artistry</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-number">50+</span>
+        <span class="stat-label">Exclusive Styles</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">Quality Assured</span>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="section-header">
+        <span class="section-subtitle">Why Naveen Tailors</span>
+        <h2 class="section-title">The Standard of Luxury</h2>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="ph ph-scissors"></i>
+            </div>
+            <h3 class="feature-title">Master Craftsmanship</h3>
+            <p class="feature-text">Our tailors bring decades of refined expertise to every garment, ensuring flawless
+                execution in every stitch.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="ph ph-ruler"></i>
+            </div>
+            <h3 class="feature-title">Precision Fitting</h3>
+            <p class="feature-text">We use advanced measurement protocols to create a silhouette that fits your body
+                with absolute perfection.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="ph ph-diamond"></i>
+            </div>
+            <h3 class="feature-title">Elite Materials</h3>
+            <p class="feature-text">Select from our curated collection of world-class fabrics, chosen for their superior
+                quality and timeless appeal.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- How It Works -->
+<section class="process-section">
+    <div class="section-header">
+        <span class="section-subtitle">Our Process</span>
+        <h2 class="section-title">Effortless Elegance</h2>
+    </div>
+    <div class="process-grid">
+        <div class="process-step">
+            <div class="process-number">1</div>
+            <h3>Discover Style</h3>
+            <p>Explore our signature collections and select the design that resonates with your vision.</p>
+        </div>
+        <div class="process-step">
+            <div class="process-number">2</div>
+            <h3>Exact Fit</h3>
+            <p>Provide your measurements through our intuitive dashboard to ensure a personalized fit.</p>
+        </div>
+        <div class="process-step">
+            <div class="process-number">3</div>
+            <h3>Book Service</h3>
+            <p>Select your preferred specialist and confirm your order through our secure portal.</p>
+        </div>
+        <div class="process-step">
+            <div class="process-number">4</div>
+            <h3>Swift Delivery</h3>
+            <p>Relax as we craft your masterpiece and deliver it directly to your doorstep.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section">
+    <div class="section-header">
+        <span class="section-subtitle">Testimonials</span>
+        <h2 class="section-title">Voices of Satisfaction</h2>
+    </div>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text">"The craftsmanship is second to none. My custom suit fits like a second skin.
+                Naveen Tailors has completely transformed my approach to fashion."</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">R</div>
+                <div>
+                    <div class="testimonial-name">Rajesh Kumar</div>
+                    <div class="testimonial-role">Managing Director</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text">"Every detail was perfect. The lavender theme is so beautiful, and the
+                embroidery on my gown was absolutely breathtaking. Simply the best."</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">P</div>
+                <div>
+                    <div class="testimonial-name">Priya Sharma</div>
+                    <div class="testimonial-role">Creative Lead</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text">"Seamless experience from start to finish. The quality of fabric and the
+                precision of the stitching exceeded all my expectations."</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">A</div>
+                <div>
+                    <div class="testimonial-name">Anita Patel</div>
+                    <div class="testimonial-role">Interior Architect</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <h2>Elevate Your Presence</h2>
+    <p>Join our exclusive clientele and experience the unparalleled luxury of custom-tailored garments crafted
+        specifically for you.</p>
+    <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('book') }}" class="btn btn-primary btn-lg"
+            style="padding: 1.1rem 3rem; font-size: 1.15rem;">Start Booking</a>
+        <a href="{{ url_for('services') }}" class="btn btn-outline btn-lg"
+            style="padding: 1.1rem 3rem; font-size: 1.15rem;">View Collection</a>
+    </div>
+</section>
+{% endblock %}

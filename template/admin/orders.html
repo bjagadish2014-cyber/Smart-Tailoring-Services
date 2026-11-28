@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Orders - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">Admin Panel</div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('admin_orders') }}" class="active"><i class="ph ph-shopping-cart"></i> Manage Orders</a></li>
+            <li><a href="{{ url_for('admin_services') }}"><i class="ph ph-list-dashes"></i> Manage Services</a></li>
+            <li><a href="{{ url_for('admin_customers') }}"><i class="ph ph-users"></i> Customers</a></li>
+            <li><a href="{{ url_for('admin_payments') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #ff4d4d; margin-top: 2rem;"><i class="ph ph-sign-out"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div class="dashboard-header" style="padding-top: 0;">
+            <h1 class="dashboard-title">Manage Orders</h1>
+            <p style="color: var(--text-muted);">View and update all customer orders</p>
+        </div>
+
+        <div class="table-container" style="padding: 0;">
+            <div class="table-wrapper">
+                <div class="table-title">
+                    <span>All Orders</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Tailor</th>
+                                <th>Order Date</th>
+                                <th>Delivery Date</th>
+                                <th>Payment</th>
+                                <th>Address</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.order_id }}</td>
+                                <td>{{ order.customer_name }}</td>
+                                <td>
+                                    {{ order.service_name }}
+                                    {% if order.design_title %}
+                                    <br><small style="color: var(--primary-color);">Design: {{ order.design_title }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.tailor_name }}</td>
+                                <td>{{ order.order_date }}</td>
+                                <td>{{ order.delivery_date }}</td>
+                                <td><span style="font-size: 0.8rem; color: var(--text-muted);">{{ order.payment_method }}</span></td>
+                                <td><span style="font-size: 0.8rem; color: var(--text-muted); display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ order.delivery_address }}">{{ order.delivery_address }}</span></td>
+                                <td>
+                                    {% if order.status == 'Pending' %}
+                                        <span class="status-badge status-pending">Pending</span>
+                                    {% else %}
+                                        <span class="status-badge status-completed">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('update_order', order_id=order.order_id) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; margin: 0;">
+                                        <select name="status" class="form-control" style="padding: 0.3rem; width: auto; font-size: 0.85rem; height: auto;">
+                                            <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                            <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.85rem;">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="11" style="text-align: center; color: var(--text-muted); padding: 2rem;">No orders found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

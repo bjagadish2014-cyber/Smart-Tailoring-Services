@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}My Appointments - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="padding-top: 6rem;">
+    <h1 class="dashboard-title">My Appointments</h1>
+    <p style="color: var(--text-muted);">Track your scheduled shop visits</p>
+</div>
+
+<div class="table-container">
+    <div class="table-wrapper">
+        <div class="table-title">
+            <span>Appointment History</span>
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.4rem 1rem;">+ New Appointment</a>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>#{{ appt.appointment_id }}</td>
+                        <td>{{ appt.service_name }}</td>
+                        <td>{{ appt.appointment_date }}</td>
+                        <td>{{ appt.appointment_time }}</td>
+                        <td>
+                            {% if appt.status == 'Pending' %}
+                                <span class="status-badge status-pending">Pending</span>
+                            {% elif appt.status == 'Confirmed' %}
+                                <span class="status-badge status-completed" style="background: rgba(40, 167, 69, 0.1); color: #28a745;">Confirmed</span>
+                            {% else %}
+                                <span class="status-badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted);">{{ appt.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ appt.created_at.strftime('%Y-%m-%d') if appt.created_at else 'N/A' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No appointments booked yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

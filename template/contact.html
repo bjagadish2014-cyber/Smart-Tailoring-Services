@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <span class="section-subtitle">Get In Touch</span>
+    <h1 class="dashboard-title" style="margin-top: 0.5rem;">Contact Us</h1>
+</div>
+
+<div style="padding: 0 5% 5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1200px; margin: 0 auto;">
+    <!-- Contact Form -->
+    <div class="form-container" style="margin: 0; max-width: none; animation: none;">
+        <form action="{{ url_for('contact') }}" method="POST">
+            <div class="form-group">
+                <label for="name" class="form-label">Your Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="message" class="form-label">Message</label>
+                <textarea id="message" name="message" class="form-control" rows="5" placeholder="How can we help you?" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+        </form>
+    </div>
+
+    <!-- Contact Info -->
+    <div style="display: flex; flex-direction: column; gap: 2rem; justify-content: center;">
+        <div class="feature-card" style="text-align: left; display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem;">
+            <div class="feature-icon" style="margin: 0; font-size: 2rem;"><i class="ph ph-map-pin"></i></div>
+            <div>
+                <h4 style="margin-bottom: 0.3rem;">Our Location</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">AMJ complex, Regal Talkies Complex, Vijay Road, Dharwad</p>
+            </div>
+        </div>
+        <div class="feature-card" style="text-align: left; display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem;">
+            <div class="feature-icon" style="margin: 0; font-size: 2rem;"><i class="ph ph-phone"></i></div>
+            <div>
+                <h4 style="margin-bottom: 0.3rem;">Call Us</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">+91 97435 34050</p>
+            </div>
+        </div>
+        <div class="feature-card" style="text-align: left; display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem;">
+            <div class="feature-icon" style="margin: 0; font-size: 2rem;"><i class="ph ph-envelope"></i></div>
+            <div>
+                <h4 style="margin-bottom: 0.3rem;">Email Us</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">info@naveentailors.com</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

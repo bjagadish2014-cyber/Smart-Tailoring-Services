@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Payments - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">Admin Panel</div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('admin_orders') }}"><i class="ph ph-shopping-cart"></i> Manage Orders</a></li>
+            <li><a href="{{ url_for('admin_services') }}"><i class="ph ph-list-dashes"></i> Manage Services</a></li>
+            <li><a href="{{ url_for('admin_customers') }}"><i class="ph ph-users"></i> Customers</a></li>
+            <li><a href="{{ url_for('admin_payments') }}" class="active"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #ff4d4d; margin-top: 2rem;"><i class="ph ph-sign-out"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div class="dashboard-header" style="padding-top: 0;">
+            <h1 class="dashboard-title">Manage Payments</h1>
+            <p style="color: var(--text-muted);">View all payment records</p>
+        </div>
+
+        <div class="table-container" style="padding: 0;">
+            <div class="table-wrapper">
+                <div class="table-title">
+                    <span>All Payments</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Amount</th>
+                                <th>Payment Date</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>#{{ payment.payment_id }}</td>
+                                <td>#{{ payment.order_id }}</td>
+                                <td>{{ payment.customer_name }}</td>
+                                <td>{{ payment.service_name }}</td>
+                                <td>₹{{ payment.amount }}</td>
+                                <td>{{ payment.payment_date }}</td>
+                                <td>{{ payment.payment_method }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No payments found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

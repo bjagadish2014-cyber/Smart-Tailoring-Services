@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Naveen Tailors</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #F3E8FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-sans);
+        }
+        .auth-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            height: 650px;
+            display: flex;
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(147, 51, 234, 0.2);
+            margin: 2rem;
+            border: 1px solid var(--border-light);
+        }
+        .image-side {
+            flex: 1;
+            background-image: url("{{ url_for('static', filename='images/background.jpeg') }}");
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: none; /* Hidden on mobile */
+        }
+        .image-side::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.7), rgba(147, 51, 234, 0.3));
+        }
+        .image-content {
+            position: absolute;
+            bottom: 3rem;
+            left: 3rem;
+            z-index: 2;
+            color: white;
+            max-width: 80%;
+        }
+        .image-content h2 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .image-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .form-side {
+            flex: 1;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 1px solid #F3F4F6;
+        }
+        .admin-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: #F3E8FF;
+            color: var(--primary-color);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+        .back-link {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .back-link:hover {
+            color: var(--primary-color);
+            transform: translateX(-5px);
+        }
+        
+        @media (min-width: 992px) {
+            .image-side {
+                display: block;
+            }
+        }
+        @media (max-width: 768px) {
+            .auth-wrapper {
+                height: auto;
+                border-radius: 24px;
+                margin: 1rem;
+            }
+            .form-side {
+                padding: 3rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('index') }}" class="back-link">
+        <i class="ph ph-arrow-left"></i> Back to Home
+    </a>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages" style="top: 20px;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-wrapper">
+        <!-- Image Side -->
+        <div class="image-side">
+            <div class="image-content">
+                <h2>Admin Control</h2>
+                <p>Management Portal for Naveen Tailors operations.</p>
+            </div>
+        </div>
+
+        <!-- Form Side -->
+        <div class="form-side">
+            <div class="admin-badge">Secure Access</div>
+            <div class="form-header" style="text-align: left; margin-bottom: 2.5rem;">
+                <h1 class="form-title" style="font-size: 2.2rem; margin-bottom: 0.5rem;">Management Login</h1>
+                <p class="form-subtitle">Enter your administrative credentials</p>
+            </div>
+            
+            <form action="{{ url_for('admin_login') }}" method="POST">
+                <div class="form-group">
+                    <label for="email" class="form-label">Admin Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="admin@elegant.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Secure Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter admin password" minlength="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="captcha" class="form-label">Security Check</label>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                        <img src="data:image/png;base64,{{ captcha }}" alt="CAPTCHA" style="border-radius: 8px; border: 1px solid var(--border-light);">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">(Case-sensitive)</span>
+                    </div>
+                    <input type="text" id="captcha" name="captcha" class="form-control" placeholder="Enter characters shown above" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" style="padding: 1rem; font-size: 1.1rem; border-radius: 12px; margin-top: 1rem;">Authenticate</button>
+                
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <a href="{{ url_for('admin_forgot_password') }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">Forgot Access Credentials?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+      setTimeout(function() {
+        var flashes = document.querySelectorAll('.alert');
+        flashes.forEach(function(flash) {
+          flash.style.transition = 'opacity 0.3s ease';
+          flash.style.opacity = '0';
+          setTimeout(function() { flash.remove(); }, 300);
+        });
+      }, 5000);
+    </script>
+</body>
+</html>

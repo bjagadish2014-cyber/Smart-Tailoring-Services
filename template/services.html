@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}Services - Naveen Tailors{% endblock %}
+
+{% block head %}
+<style>
+    .service-section {
+        padding: 0 5% 2rem;
+    }
+    .service-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #F0F0F0;
+    }
+    .service-section-title {
+        font-size: 2rem;
+        color: #1A1A1A;
+    }
+    .service-section-price {
+        font-size: 1.6rem;
+        color: var(--primary-color);
+        font-weight: 700;
+        font-family: var(--font-sans);
+    }
+    .service-section-desc {
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        font-size: 1.05rem;
+    }
+    .designs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 2.5rem;
+    }
+    .design-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        transition: all 0.4s ease;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+    }
+    .design-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-md);
+    }
+    .design-card:hover img {
+        transform: scale(1.1);
+    }
+    .design-img {
+        width: 100%;
+        height: 280px;
+        overflow: hidden;
+    }
+    .design-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .design-info {
+        padding: 1.75rem;
+        text-align: center;
+    }
+    .design-info .btn {
+        width: 100%;
+    }
+    .service-main-img {
+        width: 100%;
+        height: 280px;
+        overflow: hidden;
+    }
+    .service-main-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .search-container {
+        max-width: 650px;
+        margin: 1.5rem auto;
+        position: relative;
+    }
+    .search-input {
+        width: 100%;
+        padding: 1.1rem 1.75rem 1.1rem 4rem;
+        background: #F8F7FF;
+        border: 1px solid #E9D5FF;
+        border-radius: 50px;
+        color: var(--text-main);
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+    }
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background: white;
+        box-shadow: 0 0 0 5px rgba(147, 51, 234, 0.1);
+    }
+    .search-icon {
+        position: absolute;
+        left: 1.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-color);
+        pointer-events: none;
+        font-size: 1.4rem;
+    }
+    .search-clear {
+        position: absolute;
+        right: 1.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        cursor: pointer;
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+    }
+    .category-filter {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 2rem auto 3rem;
+        max-width: 95%;
+    }
+    .category-chip {
+        padding: 0.8rem 2rem;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: 50px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 500;
+        box-shadow: var(--shadow-sm);
+    }
+    .category-chip:hover {
+        background: #F3E8FF;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+    .category-chip.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(147, 51, 234, 0.3);
+    }
+    .category-section-title {
+        font-size: 2.4rem;
+        color: var(--primary-color);
+        margin: 2.5rem 0 2rem;
+        padding-left: 5%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+    .category-section-title::after {
+        content: '';
+        flex-grow: 1;
+        height: 2px;
+        background: linear-gradient(to right, var(--border-light), transparent);
+        margin-right: 5%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+    <span class="section-subtitle">Exquisite Collections</span>
+    <h1 class="dashboard-title" style="margin-top: 0.75rem;">Premium Services & Designs</h1>
+    <p style="color: var(--text-muted); max-width: 650px; margin: 0.75rem auto 0; font-size: 1.1rem;">Explore our masterfully crafted designs. Select your inspiration and let us create your perfect fit.</p>
+    
+    <div class="search-container">
+        <form action="{{ url_for('services') }}" method="GET">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="search" class="search-input" placeholder="Search for collections, styles, fabrics..." value="{{ search_query }}">
+            {% if search_query %}
+            <a href="{{ url_for('services') }}" class="search-clear" style="display: block;">✕</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="category-filter">
+        <a href="{{ url_for('services') }}" class="category-chip {% if not active_category %}active{% endif %}">Show All</a>
+        {% for category in categories %}
+        <a href="{{ url_for('services', category=category, search=search_query) }}" 
+           class="category-chip {% if active_category == category %}active{% endif %}">
+           {{ category }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% for category, services in categorized_services.items() %}
+<div id="{{ category|lower|replace(' ', '-') }}">
+    <h2 class="category-section-title">{{ category }}</h2>
+    
+    {% for service in services %}
+    <div class="service-section">
+        <div class="service-section-header">
+            <div>
+                <h3 class="service-section-title" style="color: #1A1A1A;">{{ service.service_name }}</h3>
+                <p class="service-section-desc">{{ service.description }}</p>
+            </div>
+            <div class="service-section-price">From ₹{{ service.price }}</div>
+        </div>
+
+    <div class="designs-grid">
+        {% if service.designs %}
+            {% for design in service.designs %}
+            <div class="design-card">
+                <div class="design-img">
+                    <img src="{{ url_for('static', filename=design.image_path) }}" alt="{{ design.title }}">
+                </div>
+                <div class="design-info">
+                    <h4 style="color: #1A1A1A; font-size: 1.2rem; margin-bottom: 0.6rem;">{{ design.title }}</h4>
+                    <div style="color: var(--primary-color); font-weight: 700; margin-bottom: 1.5rem; font-size: 1.2rem;">₹{{ design.price }}</div>
+                    <a href="{{ url_for('book', service_id=service.service_id, design_id=design.design_id) }}" class="btn btn-outline" style="font-size: 1rem; padding: 0.8rem;">Book Order</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            {# Show the default service image if no designs uploaded yet #}
+            <div class="design-card">
+                <div class="service-main-img">
+                    {% if 'Shirt' in service.service_name %}
+                        <img src="{{ url_for('static', filename='images/shirt_stitching.png') }}" alt="{{ service.service_name }}">
+                    {% elif 'Blouse' in service.service_name %}
+                        <img src="{{ url_for('static', filename='images/blouse_stitching.png') }}" alt="{{ service.service_name }}">
+                    {% elif 'Salwar' in service.service_name %}
+                        <img src="{{ url_for('static', filename='images/salwar_suit.png') }}" alt="{{ service.service_name }}">
+                    {% elif 'Alteration' in service.service_name %}
+                        <img src="{{ url_for('static', filename='images/dress_alteration.png') }}" alt="{{ service.service_name }}">
+                    {% elif 'Embroidery' in service.service_name %}
+                        <img src="{{ url_for('static', filename='images/embroidery_work.png') }}" alt="{{ service.service_name }}">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/hero.png') }}" alt="{{ service.service_name }}">
+                    {% endif %}
+                </div>
+                <div class="design-info">
+                    <h4 style="color: #1A1A1A; font-size: 1.2rem; margin-bottom: 0.6rem;">{{ service.service_name }}</h4>
+                    <div style="color: var(--primary-color); font-weight: 700; margin-bottom: 1.5rem; font-size: 1.2rem;">₹{{ service.price }}</div>
+                    <a href="{{ url_for('book', service_id=service.service_id) }}" class="btn btn-outline" style="font-size: 1rem; padding: 0.8rem;">Custom Order</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %} <!-- end service in services -->
+</div> <!-- end category section -->
+{% else %}
+<div style="text-align: center; padding: 6rem 2rem; width: 100%;">
+    <div style="font-size: 5rem; margin-bottom: 2rem; color: #E9D5FF;">🔍</div>
+    <h3 style="color: #1A1A1A; font-size: 2rem;">No matching masterpieces found</h3>
+    <p style="color: var(--text-muted); font-size: 1.2rem;">Refine your search or explore our core collections.</p>
+    <a href="{{ url_for('services') }}" class="btn btn-primary" style="margin-top: 2.5rem; padding: 1rem 2.5rem;">View All Services</a>
+</div>
+{% endfor %} <!-- end category, services in items -->
+{% endblock %}

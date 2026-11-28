@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Book an Appointment - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="text-align: center; display: flex; flex-direction: column; align-items: center; padding-top: 6rem;">
+    <span class="section-subtitle">Schedule a Consultation</span>
+    <h1 class="dashboard-title" style="margin-top: 0.5rem;">Book an Appointment</h1>
+    <p style="color: var(--text-muted); max-width: 600px; margin: 0.5rem auto 0;">Visit our shop for a professional measurement or consultation session.</p>
+</div>
+
+<div style="padding: 0 5% 5rem; max-width: 600px; margin: 0 auto;">
+    <div class="form-container" style="margin-top: 2rem; max-width: none;">
+        <form action="{{ url_for('book_appointment') }}" method="POST">
+            <div class="form-group">
+                <label for="customer_name" class="form-label">Name</label>
+                <input type="text" id="customer_name" class="form-control" value="{{ session.name }}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="service_id" class="form-label">Service Interested In</label>
+                <select id="service_id" name="service_id" class="form-control" required>
+                    <option value="" disabled selected>Choose a service</option>
+                    {% for service in services %}
+                    <option value="{{ service.service_id }}">{{ service.service_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                    <label for="appointment_date" class="form-label">Preferred Date</label>
+                    <input type="date" id="appointment_date" name="appointment_date" class="form-control" required min="{{ today }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment_time" class="form-label">Preferred Time</label>
+                    <select id="appointment_time" name="appointment_time" class="form-control" required>
+                        <option value="" disabled selected>Choose time</option>
+                        <option value="10:00:00">10:00 AM</option>
+                        <option value="11:00:00">11:00 AM</option>
+                        <option value="12:00:00">12:00 PM</option>
+                        <option value="14:00:00">02:00 PM</option>
+                        <option value="15:00:00">03:00 PM</option>
+                        <option value="16:00:00">04:00 PM</option>
+                        <option value="17:00:00">05:00 PM</option>
+                        <option value="18:00:00">06:00 PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="message" class="form-label">Message / Special Instructions (Optional)</label>
+                <textarea id="message" name="message" class="form-control" rows="3" placeholder="Tell us more about your requirements..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem; padding: 1rem;">Confirm Appointment</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Set min date to today
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('appointment_date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    });
+</script>
+{% endblock %}

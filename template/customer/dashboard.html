@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard - Naveen Tailors{% endblock %}
+
+{% block head %}
+<style>
+    .dashboard-layout {
+        display: flex;
+        min-height: calc(100vh - 80px);
+        padding-top: 80px;
+        background: #F9FAFB;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 300px;
+        min-width: 300px;
+        background: white;
+        border-right: 1px solid var(--border-light);
+        padding: 3rem 0;
+        position: sticky;
+        top: 80px;
+        height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+    .sidebar-header {
+        padding: 0 2.5rem 3rem;
+        border-bottom: 1px solid #F3F4F6;
+        margin-bottom: 2rem;
+    }
+    .sidebar-user {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        font-family: var(--font-serif);
+    }
+    .sidebar-role {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-top: 0.4rem;
+        font-weight: 600;
+    }
+    .sidebar-nav {
+        list-style: none;
+        padding: 0 1.25rem;
+    }
+    .sidebar-nav li a {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 1.1rem 1.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border-radius: 16px;
+        margin-bottom: 0.6rem;
+    }
+    .sidebar-nav li a:hover,
+    .sidebar-nav li a.active {
+        color: var(--primary-color);
+        background: #F3E8FF;
+        font-weight: 700;
+    }
+    .sidebar-nav li a i {
+        font-size: 1.4rem;
+    }
+    .sidebar-stats {
+        padding: 1.75rem;
+        margin: 2rem 1.25rem;
+        background: #F8F7FF;
+        border-radius: 24px;
+        border: 1px solid var(--border-light);
+    }
+    .sidebar-stat {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+    }
+    .sidebar-stat-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    .sidebar-stat-value {
+        color: var(--primary-color);
+        font-weight: 800;
+        font-size: 1.3rem;
+        font-family: var(--font-sans);
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        padding: 4rem 5rem;
+        overflow-y: auto;
+    }
+    .main-title {
+        font-size: 2.2rem;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    .main-subtitle {
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+        font-size: 1.1rem;
+    }
+
+    /* Full-width design gallery */
+    .service-section {
+        margin-bottom: 3rem;
+    }
+    .service-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid #F0F0F0;
+    }
+    .service-section-title {
+        font-size: 1.5rem;
+        color: #1A1A1A;
+    }
+    .service-section-price {
+        color: var(--primary-color);
+        font-weight: 700;
+        font-family: var(--font-sans);
+        font-size: 1.3rem;
+    }
+    .designs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 2.5rem;
+    }
+    .design-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+    }
+    .design-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-md);
+    }
+    .design-card:hover img {
+        transform: scale(1.1);
+    }
+    .design-card .design-img {
+        height: 240px;
+        overflow: hidden;
+    }
+    .design-card .design-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+    .design-card .design-body {
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    /* Search & Filters */
+    .search-container {
+        max-width: 650px;
+        margin: 1.5rem auto 2.5rem;
+        position: relative;
+    }
+    .search-input {
+        width: 100%;
+        padding: 1rem 1.75rem 1rem 4rem;
+        background: #F8F7FF;
+        border: 1px solid #E9D5FF;
+        border-radius: 50px;
+        color: var(--text-main);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+    }
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background: white;
+        box-shadow: 0 0 0 5px rgba(147, 51, 234, 0.1);
+    }
+    .search-icon {
+        position: absolute;
+        left: 1.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-color);
+        pointer-events: none;
+        font-size: 1.3rem;
+    }
+    .category-filter {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+    .category-chip {
+        padding: 0.75rem 1.75rem;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: 50px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+    }
+    .category-chip:hover, .category-chip.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(147, 51, 234, 0.3);
+    }
+    .category-title {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin: 2.5rem 0 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+    .category-title::after {
+        content: '';
+        flex-grow: 1;
+        height: 2px;
+        background: linear-gradient(to right, var(--border-light), transparent);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">{{ session.name }}</div>
+            <div class="sidebar-role">Elite Customer</div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('customer_dashboard') }}" class="active"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('book_appointment') }}"><i class="ph ph-calendar-plus"></i> Schedule Visit</a></li>
+            <li><a href="{{ url_for('my_appointments') }}"><i class="ph ph-calendar-check"></i> Appointments</a></li>
+            <li><a href="{{ url_for('my_orders') }}"><i class="ph ph-list-checks"></i> Order History</a></li>
+            <li><a href="{{ url_for('measurements') }}"><i class="ph ph-ruler"></i> My Measurements</a></li>
+            <li><a href="{{ url_for('payment') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('profile') }}"><i class="ph ph-user-circle"></i> Account</a></li>
+            <li><a href="{{ url_for('services') }}"><i class="ph ph-storefront"></i> Collections</a></li>
+        </ul>
+
+        <div class="sidebar-stats">
+            <div class="sidebar-stat">
+                <span class="sidebar-stat-label">Total Orders</span>
+                <span class="sidebar-stat-value">{{ total }}</span>
+            </div>
+            <div class="sidebar-stat">
+                <span class="sidebar-stat-label">In Progress</span>
+                <span class="sidebar-stat-value">{{ pending }}</span>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav" style="margin-top: 2rem; border-top: 1px solid #F3F4F6; padding-top: 1.5rem;">
+            <li><a href="{{ url_for('logout') }}" style="color: #EF4444;"><i class="ph ph-sign-out"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3rem;">
+            <div>
+                <h1 class="main-title">Personal Dashboard</h1>
+                <p class="main-subtitle">Welcome back to your tailoring atelier.</p>
+            </div>
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary" style="padding: 1rem 2rem; border-radius: 50px; font-weight: 600;">+ New Appointment</a>
+        </div>
+
+        <div class="table-wrapper" style="margin-bottom: 4rem;">
+            <div class="table-title" style="font-size: 1.4rem; color: #1A1A1A; margin-bottom: 2rem; border-bottom: 1px solid #F3F4F6; padding-bottom: 1.25rem;">
+                Upcoming Appointments
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Collection Service</th>
+                            <th>Visit Date</th>
+                            <th>Time Slot</th>
+                            <th>Current Status</th>
+                            <th>Management</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td style="font-weight: 700; color: #1A1A1A;">{{ appt.service_name }}</td>
+                            <td>{{ appt.appointment_date }}</td>
+                            <td>{{ appt.appointment_time }}</td>
+                            <td>
+                                {% if appt.status == 'Pending' %}
+                                    <span class="status-badge status-pending">In Review</span>
+                                {% elif appt.status == 'Confirmed' %}
+                                    <span class="status-badge status-completed">Confirmed</span>
+                                {% else %}
+                                    <span class="status-badge" style="background: #F9FAFB; color: #6B7280; border: 1px solid #E5E7EB;">{{ appt.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" style="color: var(--primary-color); font-size: 0.95rem; text-decoration: none; font-weight: 700;">View Details</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 5rem;">
+                                <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.25; color: var(--primary-color);">📅</div>
+                                <h3 style="margin-bottom: 0.5rem; color: #1A1A1A;">No upcoming visits</h3>
+                                <p style="margin-bottom: 2rem;">You haven't scheduled any appointments yet.</p>
+                                <a href="{{ url_for('book_appointment') }}" class="btn btn-outline" style="font-weight: 700;">Schedule Your First Visit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="background: white; border-radius: 32px; padding: 3rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -20px; top: -20px; font-size: 10rem; opacity: 0.03; color: var(--primary-color); transform: rotate(-15deg); pointer-events: none;">
+                <i class="ph ph-scissors"></i>
+            </div>
+            <h3 class="main-title" style="font-size: 1.75rem; margin-bottom: 1.25rem;">Start Your Elegant Journey</h3>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem; max-width: 600px;">Experience the pinnacle of tailoring. Choose from our curated designs and let our master tailors craft your perfect silhouette.</p>
+            <a href="{{ url_for('services') }}" class="btn btn-primary" style="border-radius: 50px; padding: 1rem 2.5rem; font-weight: 700;">Browse All Collections</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

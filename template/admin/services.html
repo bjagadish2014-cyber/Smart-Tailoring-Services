@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Services - Naveen Tailors{% endblock %}
+
+{% block head %}
+<style>
+    .service-management-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    .service-card-header {
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .design-management-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+    .design-manage-item {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+    }
+    .design-img-wrapper {
+        width: 100%;
+        height: 150px;
+        position: relative;
+    }
+    .design-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .design-details {
+        padding: 1rem;
+    }
+    .design-title-input, .design-price-input {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.3rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    .add-service-section {
+        background: rgba(212, 175, 55, 0.05);
+        border: 1px dashed rgba(212, 175, 55, 0.3);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+    .upload-form-box {
+        background: rgba(255, 255, 255, 0.01);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">Admin Panel</div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('admin_orders') }}"><i class="ph ph-shopping-cart"></i> Manage Orders</a></li>
+            <li><a href="{{ url_for('admin_services') }}" class="active"><i class="ph ph-list-dashes"></i> Manage Services</a></li>
+            <li><a href="{{ url_for('admin_customers') }}"><i class="ph ph-users"></i> Customers</a></li>
+            <li><a href="{{ url_for('admin_payments') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #ff4d4d; margin-top: 2rem;"><i class="ph ph-sign-out"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div class="dashboard-header" style="padding-top: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div>
+                    <h1 class="dashboard-title">Service Management</h1>
+                    <p style="color: var(--text-muted);">Manage categories and individual design items</p>
+                </div>
+                <button onclick="toggleAddForm()" class="btn btn-primary">
+                    <i class="ph ph-plus-circle"></i> Add New Category
+                </button>
+            </div>
+        </div>
+
+        <!-- Add New Service Category Form -->
+        <div id="addServiceForm" class="add-service-section" style="display: none;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--primary-color);">Create New Service Category</h3>
+            <form action="{{ url_for('add_service') }}" method="POST">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Category Name</label>
+                        <input type="text" name="service_name" class="form-control" placeholder="e.g., Designer Suit" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Default Price (₹)</label>
+                        <input type="number" name="price" class="form-control" placeholder="e.g., 2500" required>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Category Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Describe the service category..." required></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Create Category</button>
+                    <button type="button" onclick="toggleAddForm()" class="btn btn-outline">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        {% for service in services %}
+        <div class="service-management-card">
+            <div class="service-card-header">
+                <div>
+                    <span style="font-size: 1.2rem; font-weight: 600; color: var(--text-main);">{{ service.service_name }}</span>
+                    <span style="background: var(--primary-color); color: #000; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 4px; margin-left: 0.5rem;">{{ service.designs|length }} Items</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <div style="color: var(--primary-color); font-weight: 700; margin-right: 1rem;">₹{{ service.price }}</div>
+                    <button onclick="toggleEditForm('{{ service.service_id }}')" class="btn btn-outline" style="padding: 0.3rem 0.7rem; font-size: 0.8rem;">Edit Category</button>
+                    <form action="{{ url_for('delete_service', service_id=service.service_id) }}" method="POST" onsubmit="return confirm('Delete this category?');" style="margin:0;">
+                        <button type="submit" class="btn btn-outline" style="padding: 0.3rem 0.7rem; font-size: 0.8rem; border-color: rgba(255,0,0,0.2); color: #ff4d4d;">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="editForm-{{ service.service_id }}" style="display: none; padding: 1.5rem; background: rgba(255,255,255,0.01); border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <form action="{{ url_for('edit_service', service_id=service.service_id) }}" method="POST">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <input type="text" name="service_name" class="form-control" value="{{ service.service_name }}" required>
+                        <input type="number" name="price" class="form-control" value="{{ service.price }}" required>
+                    </div>
+                    <textarea name="description" class="form-control" rows="2" style="margin-bottom: 1rem;" required>{{ service.description }}</textarea>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="submit" class="btn btn-primary" style="font-size: 0.85rem;">Save Changes</button>
+                        <button type="button" onclick="toggleEditForm('{{ service.service_id }}')" class="btn btn-outline" style="font-size: 0.85rem;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div style="padding: 1.5rem;">
+                <h4 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 1.5rem;">Individual Designs</h4>
+                
+                <div class="design-management-grid">
+                    {% for design in service.designs %}
+                    <div class="design-manage-item">
+                        <div class="design-img-wrapper">
+                            <img src="{{ url_for('static', filename=design.image_path) }}" alt="Design">
+                            <form action="{{ url_for('delete_design', design_id=design.design_id) }}" method="POST" onsubmit="return confirm('Delete this design?');" style="position: absolute; top: 0.5rem; right: 0.5rem;">
+                                <button type="submit" style="background: rgba(255, 77, 77, 0.9); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer;"><i class="ph ph-trash"></i></button>
+                            </form>
+                        </div>
+                        <div class="design-details">
+                            <form action="{{ url_for('edit_design', design_id=design.design_id) }}" method="POST">
+                                <input type="text" name="title" class="design-title-input" value="{{ design.title }}" placeholder="Design Name">
+                                <input type="number" name="price" class="design-price-input" value="{{ design.price }}" placeholder="Price">
+                                <button type="submit" class="btn btn-outline" style="width: 100%; font-size: 0.75rem; padding: 0.3rem;">Update Details</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="upload-form-box">
+                    <h5 style="margin-bottom: 1rem; color: var(--text-main);">Add New Design to {{ service.service_name }}</h5>
+                    <form action="{{ url_for('add_design') }}" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+                        <input type="hidden" name="service_id" value="{{ service.service_id }}">
+                        <div>
+                            <label class="form-label" style="font-size: 0.8rem;">Design Name</label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g., Silk Pattern" required style="font-size: 0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size: 0.8rem;">Price (₹)</label>
+                            <input type="number" name="price" class="form-control" value="{{ service.price }}" required style="font-size: 0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size: 0.8rem;">Image</label>
+                            <input type="file" name="image" class="form-control" accept="image/*" required style="font-size: 0.85rem;">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.2rem;"><i class="ph ph-plus"></i> Add Item</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function toggleAddForm() {
+        const form = document.getElementById('addServiceForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        if (form.style.display === 'block') {
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function toggleEditForm(id) {
+        const form = document.getElementById('editForm-' + id);
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

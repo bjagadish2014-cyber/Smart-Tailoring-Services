@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Customers - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">Admin Panel</div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('admin_orders') }}"><i class="ph ph-shopping-cart"></i> Manage Orders</a></li>
+            <li><a href="{{ url_for('admin_services') }}"><i class="ph ph-list-dashes"></i> Manage Services</a></li>
+            <li><a href="{{ url_for('admin_customers') }}" class="active"><i class="ph ph-users"></i> Customers</a></li>
+            <li><a href="{{ url_for('admin_payments') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #ff4d4d; margin-top: 2rem;"><i class="ph ph-sign-out"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div class="dashboard-header" style="padding-top: 0;">
+            <h1 class="dashboard-title">Manage Customers</h1>
+            <p style="color: var(--text-muted);">View all registered customers</p>
+        </div>
+
+        <div class="table-container" style="padding: 0;">
+            <div class="table-wrapper">
+                <div class="table-title">
+                    <span>All Customers</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td>#{{ customer.customer_id }}</td>
+                                <td>{{ customer.name }}</td>
+                                <td>{{ customer.email }}</td>
+                                <td>{{ customer.phone }}</td>
+                                <td>{{ customer.address }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No customers found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

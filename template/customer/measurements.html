@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}My Measurements - Naveen Tailors{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">{{ session.name }}</div>
+            <div class="sidebar-role">Elite Customer</div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('customer_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('book_appointment') }}"><i class="ph ph-calendar-plus"></i> Schedule Visit</a></li>
+            <li><a href="{{ url_for('my_appointments') }}"><i class="ph ph-calendar-check"></i> Appointments</a></li>
+            <li><a href="{{ url_for('my_orders') }}"><i class="ph ph-list-checks"></i> Order History</a></li>
+            <li><a href="{{ url_for('measurements') }}" class="active"><i class="ph ph-ruler"></i> My Measurements</a></li>
+            <li><a href="{{ url_for('payment') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('profile') }}"><i class="ph ph-user-circle"></i> Account</a></li>
+            <li><a href="{{ url_for('services') }}"><i class="ph ph-storefront"></i> Collections</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <h1 class="main-title">My Measurements</h1>
+        <p class="main-subtitle">Save your body measurements for perfect custom fitting.</p>
+
+        <div class="form-container" style="margin: 2rem 0 0; max-width: 600px; animation: none;">
+            <form action="{{ url_for('measurements') }}" method="POST">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="chest" class="form-label">Chest (inches)</label>
+                        <input type="number" step="0.1" id="chest" name="chest" class="form-control" placeholder="e.g. 38" value="{{ m.chest if m else '' }}" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="waist" class="form-label">Waist (inches)</label>
+                        <input type="number" step="0.1" id="waist" name="waist" class="form-control" placeholder="e.g. 32" value="{{ m.waist if m else '' }}" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="shoulder" class="form-label">Shoulder (inches)</label>
+                        <input type="number" step="0.1" id="shoulder" name="shoulder" class="form-control" placeholder="e.g. 18" value="{{ m.shoulder if m else '' }}" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="length" class="form-label">Length (inches)</label>
+                        <input type="number" step="0.1" id="length" name="length" class="form-control" placeholder="e.g. 28" value="{{ m.length if m else '' }}" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label for="sleeve" class="form-label">Sleeve (inches)</label>
+                    <input type="number" step="0.1" id="sleeve" name="sleeve" class="form-control" placeholder="e.g. 24" value="{{ m.sleeve if m else '' }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Measurements</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

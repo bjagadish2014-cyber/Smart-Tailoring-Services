@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Naveen Tailors{% endblock %}
+
+{% block head %}
+<style>
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 2.5rem;
+        margin-top: 2rem;
+    }
+    @media (max-width: 992px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+    }
+    .measurement-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.1rem 1.4rem;
+        background: #F9FAFB;
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        transition: all 0.3s ease;
+    }
+    .measurement-row:hover {
+        border-color: var(--primary-color);
+        background: #FDFBFF;
+        transform: translateX(4px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user">{{ session.name }}</div>
+            <div class="sidebar-role">Elite Customer</div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('customer_dashboard') }}"><i class="ph ph-house"></i> Overview</a></li>
+            <li><a href="{{ url_for('book_appointment') }}"><i class="ph ph-calendar-plus"></i> Schedule Visit</a></li>
+            <li><a href="{{ url_for('my_appointments') }}"><i class="ph ph-calendar-check"></i> Appointments</a></li>
+            <li><a href="{{ url_for('my_orders') }}"><i class="ph ph-list-checks"></i> Order History</a></li>
+            <li><a href="{{ url_for('measurements') }}"><i class="ph ph-ruler"></i> My Measurements</a></li>
+            <li><a href="{{ url_for('payment') }}"><i class="ph ph-credit-card"></i> Payments</a></li>
+            <li><a href="{{ url_for('profile') }}" class="active"><i class="ph ph-user-circle"></i> Account</a></li>
+            <li><a href="{{ url_for('services') }}"><i class="ph ph-storefront"></i> Collections</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <h1 class="main-title">My Profile</h1>
+        <p class="main-subtitle">Manage your personal information and body measurements.</p>
+        
+        <div class="profile-grid">
+            <!-- Profile Info Form -->
+            <div class="form-container" style="margin: 0; max-width: none; animation: none;">
+                <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: var(--primary-color); margin-bottom: 2rem;">Personal Details</h3>
+                <form action="{{ url_for('profile') }}" method="POST">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" id="name" name="name" class="form-control" value="{{ customer.name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" class="form-control" value="{{ customer.email }}" disabled style="opacity: 0.5; cursor: not-allowed;">
+                        <small style="color: var(--text-muted); font-size: 0.8rem;">Email cannot be changed</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" class="form-control" value="{{ customer.phone }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea id="address" name="address" class="form-control" rows="3" required>{{ customer.address }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Update Profile</button>
+                </form>
+            </div>
+
+            <!-- Body Measurements Card -->
+            <div class="form-container" style="margin: 0; max-width: none; animation: none; background: white; border-radius: 32px; border: 1px solid var(--border-light); padding: 3rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 style="font-family: var(--font-serif); font-size: 1.6rem; color: var(--primary-color); margin: 0;">My Measurements</h3>
+                    <a href="{{ url_for('measurements') }}" class="btn btn-outline" style="padding: 0.4rem 1.1rem; font-size: 0.85rem; border-radius: 50px;">
+                        <i class="ph ph-pencil-simple" style="vertical-align: middle;"></i> Edit
+                    </a>
+                </div>
+                
+                {% if m %}
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+                        <div class="measurement-row">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <i class="ph ph-ruler" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; color: #4A5568;">Chest</span>
+                            </div>
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);">{{ m.chest }} inches</span>
+                        </div>
+                        <div class="measurement-row">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <i class="ph ph-ruler" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; color: #4A5568;">Waist</span>
+                            </div>
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);">{{ m.waist }} inches</span>
+                        </div>
+                        <div class="measurement-row">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <i class="ph ph-ruler" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; color: #4A5568;">Shoulder</span>
+                            </div>
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);">{{ m.shoulder }} inches</span>
+                        </div>
+                        <div class="measurement-row">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <i class="ph ph-ruler" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; color: #4A5568;">Length</span>
+                            </div>
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);">{{ m.length }} inches</span>
+                        </div>
+                        <div class="measurement-row">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <i class="ph ph-ruler" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                <span style="font-weight: 600; color: #4A5568;">Sleeve</span>
+                            </div>
+                            <span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);">{{ m.sleeve }} inches</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 3rem 1.5rem; background: #F9FAFB; border-radius: 24px; border: 1px dashed var(--primary-color); opacity: 0.85;">
+                        <i class="ph ph-ruler" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem; display: inline-block;"></i>
+                        <h4 style="margin-bottom: 0.5rem; color: #1A202C;">No Measurements Found</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Save your measurements now to ensure perfect custom fitting for all orders.</p>
+                        <a href="{{ url_for('measurements') }}" class="btn btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.9rem; border-radius: 50px;">Add Measurements</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

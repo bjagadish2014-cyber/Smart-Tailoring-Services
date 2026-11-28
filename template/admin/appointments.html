@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Appointments - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="padding-top: 6rem;">
+    <h1 class="dashboard-title">Appointment Management</h1>
+    <p style="color: var(--text-muted);">View and manage all customer consultations</p>
+</div>
+
+<div class="table-container">
+    <div class="table-wrapper">
+        <div class="table-title">
+            <span>All Appointments</span>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>#{{ appt.appointment_id }}</td>
+                        <td style="font-weight: 600;">{{ appt.customer_name }}</td>
+                        <td>{{ appt.service_name }}</td>
+                        <td>{{ appt.appointment_date }}</td>
+                        <td>{{ appt.appointment_time }}</td>
+                        <td>
+                            {% if appt.status == 'Pending' %}
+                                <span class="status-badge status-pending">Pending</span>
+                            {% elif appt.status == 'Confirmed' %}
+                                <span class="status-badge status-completed">Confirmed</span>
+                            {% else %}
+                                <span class="status-badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted);">{{ appt.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{{ url_for('update_appointment', appointment_id=appt.appointment_id) }}" method="POST" style="display: flex; gap: 0.5rem;">
+                                <select name="status" class="form-control" style="padding: 0.3rem; font-size: 0.8rem; width: auto;">
+                                    <option value="Pending" {% if appt.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Confirmed" {% if appt.status == 'Confirmed' %}selected{% endif %}>Confirm</option>
+                                    <option value="Cancelled" {% if appt.status == 'Cancelled' %}selected{% endif %}>Cancel</option>
+                                    <option value="Completed" {% if appt.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% if appt.message %}
+                    <tr>
+                        <td colspan="7" style="padding: 0.5rem 1rem 1rem 3rem; background: rgba(0,0,0,0.1); font-size: 0.85rem; border-bottom: 2px solid rgba(255,255,255,0.02);">
+                            <span style="color: var(--primary-color);">Customer Note:</span> {{ appt.message }}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No appointments found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
